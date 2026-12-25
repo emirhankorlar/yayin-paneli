@@ -1,0 +1,17 @@
+{
+  "port": 4747,
+  "obsPort": 4455,
+  "obsPassword": "OBS > Araçlar > WebSocket Sunucu Ayarları'ndaki şifre",
+  "name": "YAYINCI ADI",
+  "socials": { "youtube": "@kanal", "instagram": "@hesap", "tiktok": "@hesap", "facebook": "" },
+  "camId": "rastgele-bir-oda-adi",
+  "camPass": "rastgele-bir-sifre",
+  "camShift": 0.3,
+  "keySimilarity": 14,
+  "bitrate": 6000,
+  "recordDir": "",
+  "displayUUID": "",
+  "liveScreenName": "",
+  "micUID": "",
+  "micDelayMs": 150
+}

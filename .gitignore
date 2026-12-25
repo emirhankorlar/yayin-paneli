@@ -1,0 +1,8 @@
+config.json
+state.json
+server.log
+*.app
+*.mp3
+img/*.jpg
+*.webloc
+.DS_Store

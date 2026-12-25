@@ -1,0 +1,166 @@
+<!doctype html><meta charset="utf-8"><title>Yayın Paneli</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--bg:#0A0A0A;--s:#17171a;--red:#FF3030;--fg:#F5F5F7;--grey:#92929D}
+body{background:var(--bg);color:var(--fg);font:500 12px -apple-system,"SF Pro Display",sans-serif;padding:12px;user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums;font-weight:700;font-size:13px}
+header small{color:var(--grey);font-weight:600}
+#live{display:flex;align-items:center;gap:6px;margin-right:auto;color:var(--grey);font-weight:800;letter-spacing:.08em}
+#live.on{color:var(--red)}
+#live s{width:8px;height:8px;border-radius:50%;background:currentColor}
+.mon{position:relative;aspect-ratio:16/9;margin-top:8px;background:#000;border-radius:10px 10px 0 0;overflow:hidden}
+.mon img{width:100%;height:100%;display:block}
+#tag{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.78);border-radius:6px;padding:3px 8px;font-size:10px;font-weight:800;letter-spacing:.08em}
+.track{height:2px;background:var(--s);margin-bottom:10px}
+.track i{display:block;height:100%;width:0;background:var(--red)}
+#err{color:#ff8a8a;font-weight:700;margin-bottom:8px}
+hr{border:0;border-top:1px solid #222226;margin:12px 0}
+.g{display:grid;gap:6px}.c2{grid-template-columns:repeat(2,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}
+button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:48px;padding:4px 2px;background:var(--s);border:1px solid transparent;border-radius:10px;color:var(--fg);font:600 11px -apple-system,sans-serif;cursor:pointer;white-space:nowrap}
+button:hover{background:#222226}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button b{font-size:16px;font-weight:400;line-height:17px}
+button.big{flex-direction:row;gap:8px;min-height:52px;font-size:14px;font-weight:800}
+button.on{background:var(--red)}
+button.off{border-color:var(--red);color:#ff8a8a}
+button.arm{background:var(--fg);color:#000}
+.gap{margin-top:6px}
+.in{display:flex;gap:6px;margin-bottom:6px}
+input{flex:1;min-width:0;background:var(--s);border:1px solid transparent;border-radius:10px;color:var(--fg);font:500 13px -apple-system,sans-serif;padding:9px 11px;user-select:text;-webkit-user-select:text}
+.in button{min-height:0;width:36px;font-size:16px;color:var(--grey)}
+.meters{display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:11px;font-weight:700;color:var(--grey)}
+.meters label{flex:1;display:flex;align-items:center;gap:6px}
+.meters u{flex:1;height:6px;background:var(--s);border-radius:4px;overflow:hidden}
+.meters i{display:block;height:100%;width:0;background:#3ddc84;transition:width .12s}
+#air{color:#ff8a8a}#air.ok{color:#3ddc84}
+/* tek ekrana sığsın */
+button{min-height:42px;gap:3px}button.big{min-height:46px}hr{margin:8px 0}input{padding:7px 11px}.track{margin-bottom:7px}
+</style>
+
+<header>
+  <div id="live"><s></s><span>KAPALI</span></div>
+  <span id="health" hidden></span>
+  <span><small>Yayın </small><span id="time">00:00</span></span>
+  <span><small>Sohbet </small><span id="talk">00:00</span></span>
+</header>
+<div class="mon"><img id="mon" alt="Yayında şu an görünen"><span id="tag"></span></div>
+<div class="track"><i id="prog"></i></div>
+<div class="meters"><span id="air">Kamera yok</span><label>Mik<u><i id="lm"></i></u></label><label>Reels<u><i id="lr"></i></u></label></div>
+<div id="err" role="alert"></div>
+<div class="g c2">
+  <button class="big" data-a="mola" data-m="mola" data-i="pause">Beklemeye al</button>
+  <button class="big" data-a="devam" data-m="canli" data-i="play">Yayına devam</button>
+</div>
+<div class="g c5 gap">
+  <button data-a="baslangic" data-m="baslangic" data-i="clock">Açılış</button>
+  <button data-a="bitis" data-m="bitis" data-i="flag">Kapanış</button>
+  <button data-a="kayit" id="rec" data-i="disc">Kayıt</button>
+  <button data-a="yayinbaslat" data-confirm data-i="radio">Başlat</button>
+  <button data-a="yayinbitir" data-confirm data-i="stop">Bitir</button>
+</div>
+<hr>
+<div class="g c4">
+  <button data-a="mikrofon" id="mic" data-i="mic">Mikrofon</button>
+  <button data-a="reelsses" id="rs" data-i="volume">Reels sesi</button>
+  <button data-a="reelskis" id="rl" data-i="down">Sesi kıs</button>
+  <button data-a="kamera" id="cam" data-i="camera">Kamera</button>
+  <button data-a="buyut" data-i="plus">Büyüt</button>
+  <button data-a="kucult" data-i="minus">Küçült</button>
+  <button data-a="konum" data-i="move">Köşe</button>
+  <button data-a="sohbet" id="chat" data-i="expand">Tam ekran</button>
+</div>
+<hr>
+<div class="in"><input id="topic" aria-label="Konu başlığı" placeholder="Konu başlığı, Enter"><button data-clear="konu" aria-label="Konuyu kaldır">×</button></div>
+<div class="in"><input id="question" aria-label="Sohbetten soru" placeholder="Sohbetten soru, Enter"><button data-clear="soru" aria-label="Soruyu kaldır">×</button></div>
+<div class="g c4">
+  <button data-a="abone" data-i="bell">Abone ol</button>
+  <button data-a="emoji" data-arg="🔥"><b>🔥</b>Ateş</button>
+  <button data-a="emoji" data-arg="😂"><b>😂</b>Gülme</button>
+  <button data-a="emoji" data-arg="🤖"><b>🤖</b>AI</button>
+</div>
+<hr>
+<div class="g c5" id="fx"></div>
+<hr>
+<div class="g c4">
+  <button data-a="reels" data-i="phone">Reels</button>
+  <button data-a="tiktok" data-i="phone">TikTok</button>
+  <button data-a="muzik" id="mz" data-i="music">Müzik</button>
+  <button data-a="sonraki" data-i="play">Sıradaki</button>
+</div>
+<script src="/sfx.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const ICONS = {
+  pause:'<path d="M9 5v14M15 5v14"/>', play:'<path d="M7 5l12 7-12 7z"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  flag:'<path d="M5 21V4h13l-3 4 3 4H5"/>', disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
+  radio:'<circle cx="12" cy="12" r="2.5"/><path d="M7.8 16.2a6 6 0 010-8.4M16.2 7.8a6 6 0 010 8.4M5 19a10 10 0 010-14M19 5a10 10 0 010 14"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+  volume:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12"/>', down:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 12h5"/>',
+  camera:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/>', plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+  move:'<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>', expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>', phone:'<rect x="7" y="3" width="10" height="18" rx="3"/><path d="M11 17h2"/>',
+  music:'<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',
+};
+$('#fx').innerHTML = [['alkis','👏','Alkış'],['tezahurat','🎉','Tezahürat'],['kahkaha','🤣','Kahkaha'],['davul','🥁','Ba dum tss'],['olmadi','🎺','Olmadı'],['ding','🛎️','Ding'],['dogru','✅','Doğru'],['yanlis','❌','Yanlış'],['sok','💥','Şok'],['gerilim','😨','Gerilim'],['yuh','👎','Yuh'],['gecis','💨','Geçiş']]
+  .map(([k, e, t]) => `<button data-a="efekt" data-arg="${k}"><b>${e}</b>${t}</button>`).join('') + '<button data-a="efekt" data-arg="sus"><b>🤫</b>Sesi kes</button>';
+document.querySelectorAll('[data-i]').forEach(b => b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[b.dataset.i]}</svg><span>${b.textContent}</span>`);
+
+const fail = m => { $('#err').textContent = m; $('#err').style.display = m ? 'block' : 'none'; };
+async function run(name, arg) {
+  try {
+    const r = await (await fetch('/do', { method: 'POST', headers: { 'x-panel': '1' }, body: JSON.stringify({ name, arg }) })).json();
+    fail(r.ok ? '' : r.error);
+  } catch { fail('Panel sunucusuna ulaşılamıyor'); }
+}
+document.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
+  if ('confirm' in b.dataset) {
+    const label = b.querySelector('span');
+    const reset = () => { clearTimeout(b.t); b.classList.remove('arm'); label.textContent = b.dataset.l; };
+    if (!b.classList.contains('arm')) { b.dataset.l = label.textContent; label.textContent = 'Emin misin?'; b.classList.add('arm'); b.t = setTimeout(reset, 3000); return; }
+    reset();
+  }
+  // kulaklığa doğrudan ve anında; yayına giden kopyayı grafik katmanı çalar
+  if (b.dataset.a === 'efekt') sfx(b.dataset.arg);
+  if (b.dataset.a === 'abone') sfx('ding');
+  run(b.dataset.a, b.dataset.arg);
+});
+document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => { b.previousElementSibling.value = ''; run(b.dataset.clear, ''); });
+for (const [id, a] of [['topic', 'konu'], ['question', 'soru']]) $('#' + id).onkeydown = e => { if (e.key === 'Enter') run(a, e.target.value); };
+
+// anlık yayın görüntüsü: bir kare gelince sıradakini iste
+const mon = $('#mon');
+const next = () => mon.src = '/preview.jpg?' + Date.now();
+mon.onload = () => setTimeout(next, 400);
+mon.onerror = () => setTimeout(next, 2000);
+next();
+
+const clock = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const NAMES = { canli: 'CANLI GÖRÜNÜM', mola: 'BEKLEMEDE · görüntü ve ses kapalı', baslangic: 'AÇILIŞ EKRANI', bitis: 'KAPANIŞ EKRANI' };
+const es = new EventSource('/events');
+es.addEventListener('level', e => {
+  const l = JSON.parse(e.data), pct = v => Math.max(0, Math.min(100, (20 * Math.log10(v || 1e-6) + 60) / 60 * 100)) + '%';
+  $('#lm').style.width = pct(l.mic); $('#lr').style.width = pct(l.reels);
+});
+es.onerror = () => fail('Panel sunucusuna ulaşılamıyor');
+es.addEventListener('state', e => {
+  const s = JSON.parse(e.data), o = s.obs, talk = s.startedAt ? (Date.now() - s.startedAt) / 1000 : 0;
+  fail(s.obsReady ? '' : 'OBS kapalı ya da bağlanıyor…');
+  $('#live span').textContent = o.streaming ? 'CANLI' : 'KAPALI'; $('#live').classList.toggle('on', o.streaming);
+  $('#time').textContent = clock(o.duration / 1000); $('#talk').textContent = clock(talk);
+  $('#prog').style.width = Math.min(talk / 36, 100) + '%';
+  $('#tag').textContent = NAMES[s.mode];
+  $('#air').textContent = s.air ? 'Kamera bağlı' : 'Kamera yok'; $('#air').classList.toggle('ok', s.air);
+  $('#health').hidden = !o.streaming;
+  $('#health').textContent = `kayıp %${(100 * o.dropped / Math.max(o.total, 1)).toFixed(1)}${o.congestion > .3 ? ' · internet zorlanıyor' : ''}`;
+  document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === s.mode));
+  const t = (id, off, text) => { const b = $('#' + id); b.classList.toggle('off', off); b.querySelector('span').textContent = text; };
+  t('mic', !s.mic, s.mic ? 'Mikrofon açık' : 'Mikrofon kapalı');
+  t('rs', !s.reels, s.reels ? 'Reels sesi açık' : 'Reels sesi kapalı');
+  t('cam', !s.cam, s.cam ? 'Kamera açık' : 'Kamera kapalı');
+  t('mz', !s.music, s.music ? 'Müzik açık' : 'Müzik kapalı');
+  $('#rl').classList.toggle('on', s.reelsLow); $('#chat').classList.toggle('on', s.chat); $('#rec').classList.toggle('on', o.recording);
+});
+</script>

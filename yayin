@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+// Komut satırından panel: ./yayin mola | devam | konu "Sora 3" | durum
+const fs = require('node:fs'), path = require('node:path');
+const { port } = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json')));
+const [name, ...rest] = process.argv.slice(2);
+(async () => {
+  const r = await fetch(`http://127.0.0.1:${port}/do`, { method: 'POST', headers: { 'x-panel': '1' },
+    body: JSON.stringify(name && name !== 'durum' ? { name, arg: rest.join(' ') } : { name: 'durum' }) });
+  const j = await r.json(); console.log(JSON.stringify(j.state || j)); if (!j.ok) process.exit(1);
+})().catch(() => { console.error('Panel kapalı: "Yayın Paneli" uygulamasını aç'); process.exit(1); });
